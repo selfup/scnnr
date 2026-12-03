@@ -112,8 +112,8 @@ func TestRunOriginalFinders(t *testing.T) {
 		args []string
 		want string
 	}{
-		{"names include duplicate keyword matches", []string{"-m", "fnf", "-p", root + "," + second, "-f", "needle,.txt"}, root + root + "needle.txt\n" + root + root + "needle.txt\n" + second + second + "needle.go\n"},
-		{"missing fuzzy keyword retains match-all", []string{"-m", "fnf", "-p", root}, root + root + "needle.txt\n"},
+		{"names include duplicate keyword matches", []string{"-m", "fnf", "-p", root + "," + second, "-f", "needle,.txt"}, filepath.Join(root, "needle.txt") + "\n" + filepath.Join(root, "needle.txt") + "\n" + filepath.Join(second, "needle.go") + "\n"},
+		{"missing fuzzy keyword retains match-all", []string{"-m", "fnf", "-p", root}, filepath.Join(root, "needle.txt") + "\n"},
 		{"full hash", []string{"-m", "fff", "-d", root, "-k", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}, filepath.Join(root, "needle.txt") + "\n"},
 		{"hash substring", []string{"-m", "fff", "-d", root, "-k", "ba7816"}, filepath.Join(root, "needle.txt") + "\n"},
 		{"hash no match", []string{"-m", "fff", "-d", root, "-k", "unknown"}, ""},
@@ -142,7 +142,7 @@ func TestRunOriginalFinders(t *testing.T) {
 	if err := run([]string{"-m", "fsf", "-d", sizeRoot, "-s", "1MB"}, &stdout, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	assertOutputLines(t, stdout.String(), sizeRoot+sizeRoot+"above\n"+sizeRoot+sizeRoot+"equal\n")
+	assertOutputLines(t, stdout.String(), filepath.Join(sizeRoot, "above")+"\n"+filepath.Join(sizeRoot, "equal")+"\n")
 }
 
 func TestRunOriginalFailures(t *testing.T) {
