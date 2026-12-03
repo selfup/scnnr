@@ -75,7 +75,7 @@ func TestFileNameFinderLegacyPathsDuplicatesAndAccumulation(t *testing.T) {
 	nested := filepath.Join(first, "nested")
 
 	// These strings pin the original path construction, including its quirks.
-	want := []string{first + first + "needle.txt", nested + nested + "needle.go", nested + nested + "needle.go", second + second + "needle.txt"}
+	want := []string{filepath.Join(first, "needle.txt"), filepath.Join(nested, "needle.go"), filepath.Join(nested, "needle.go"), filepath.Join(second, "needle.txt")}
 
 	if !reflect.DeepEqual(finder.Files, want) {
 		t.Fatalf("files=%q; want original results %q", finder.Files, want)
@@ -139,7 +139,7 @@ func TestFileSizeFinderLegacyThresholdsAndPaths(t *testing.T) {
 
 	nested := filepath.Join(root, "nested")
 
-	want := []string{root + root + "equal", nested + nested + "above"}
+	want := []string{filepath.Join(root, "equal"), filepath.Join(nested, "above")}
 
 	if !reflect.DeepEqual(finder.Files, want) {
 		t.Fatalf("threshold files=%q; want %q", finder.Files, want)
@@ -244,7 +244,7 @@ func TestFindersContinueAfterBrokenEntries(t *testing.T) {
 
 	nestedDir := filepath.Join(root, "nested")
 
-	wantPaths := []string{root + root + "a-needle.txt", nestedDir + nestedDir + "b-needle.txt"}
+	wantPaths := []string{filepath.Join(root, "a-needle.txt"), filepath.Join(nestedDir, "b-needle.txt")}
 
 	if !reflect.DeepEqual(name.Files, wantPaths) || !reflect.DeepEqual(size.Files, wantPaths) {
 		t.Fatalf("name/size scans stopped: name=%q size=%q", name.Files, size.Files)
@@ -289,7 +289,7 @@ func TestEmptyNameKeywordsAndCustomDirection(t *testing.T) {
 
 	all.Scan(root)
 
-	if !reflect.DeepEqual(all.Files, []string{root + root + "plain.txt"}) {
+	if !reflect.DeepEqual(all.Files, []string{filepath.Join(root, "plain.txt")}) {
 		t.Fatalf("empty keyword behavior=%q", all.Files)
 	}
 
@@ -361,5 +361,31 @@ func TestAdditiveWalkCallbackAndSymlinks(t *testing.T) {
 
 	if !slices.Equal(paths, []string{filepath.Join(root, "file-link"), target}) {
 		t.Fatalf("additive traversal=%q", paths)
+	}
+}
+
+// A directory entry whose stat fails (permissions, races) must be skipped
+// rather than crash the walk. A bogus direction makes every stat fail.
+func TestFindersSkipDirectoriesThatCannotBeStatted(t *testing.T) {
+	root := t.TempDir()
+
+	writeFixture(t, root, filepath.Join("nested", "needle.txt"), "abc")
+
+	name := NewFileNameFinder([]string{"needle"})
+	name.Direction = "|"
+
+	size := NewFileSizeFinder("1MB")
+	size.Size = 1
+	size.Direction = "|"
+
+	hash := NewFileFingerprintFinder([]string{"ba7816"})
+	hash.Direction = "|"
+
+	name.Scan(root)
+	size.Scan(root)
+	hash.Scan(root)
+
+	if len(name.Files)+len(size.Files)+len(hash.Files) != 0 {
+		t.Fatalf("unstattable entries were not skipped: name=%q size=%q hash=%q", name.Files, size.Files, hash.Files)
 	}
 }

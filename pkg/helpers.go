@@ -34,14 +34,16 @@ func CollectFilesAndDirs(directory string, direction string) ([]os.FileInfo, []o
 
 		fullPath := directory + direction + pathName
 
+		// skip anything that cannot be stat'd (permissions, broken symlinks, races)
+		info, err := os.Stat(fullPath)
+		if err != nil {
+			continue
+		}
+
 		if path.IsDir() {
-			p, _ := os.Stat(fullPath)
-
-			dirs = append(dirs, p)
+			dirs = append(dirs, info)
 		} else {
-			f, _ := os.Stat(fullPath)
-
-			files = append(files, f)
+			files = append(files, info)
 		}
 	}
 

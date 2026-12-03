@@ -43,10 +43,10 @@ assert_output "$fixture_dir/alpha.txt:1:needle"$'\n'"$fixture_dir/alpha.txt:2:to
 assert_output "$fixture_dir/alpha.txt"$'\n'"$fixture_dir/nested/beta.txt" \
     -d "$fixture_dir" -k 'n.edle' -r -xd ignored -xe .log
 
-assert_output "$fixture_dir${fixture_dir}alpha.txt" \
+assert_output "$fixture_dir/alpha.txt" \
     -m fnf -p "$fixture_dir" -f alpha
 
-assert_output "$fixture_dir${fixture_dir}large.bin" \
+assert_output "$fixture_dir/large.bin" \
     -m fsf -d "$fixture_dir" -s 1MB
 
 assert_output "$fixture_dir/abc.bin" \

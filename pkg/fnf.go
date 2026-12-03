@@ -28,8 +28,7 @@ func (f *FileNameFinder) Scan(directory string) {
 
 func (f *FileNameFinder) findFiles(directory string) {
 	walkFinderFiles(directory, f.Direction, func(directory string, file os.FileInfo) {
-		// Keep the original name finder's path construction for compatibility.
-		path := FullFilePath(directory, directory, file)
+		path := FullFilePath(directory, f.Direction, file)
 
 		for _, keyword := range f.Keywords {
 			if strings.Contains(file.Name(), keyword) {

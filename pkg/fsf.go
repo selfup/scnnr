@@ -57,8 +57,7 @@ func (f *FileSizeFinder) Scan(directory string) {
 func (f *FileSizeFinder) findFiles(directory string) {
 	walkFinderFiles(directory, f.Direction, func(directory string, file os.FileInfo) {
 		if file.Size() >= f.Size {
-			// Keep the original size finder's path construction for compatibility.
-			path := FullFilePath(directory, directory, file)
+			path := FullFilePath(directory, f.Direction, file)
 
 			f.mutex.Lock()
 
